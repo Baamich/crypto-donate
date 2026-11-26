@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baamich — донат криптой</title>
+<meta name="description" content="Поддержать стрим Baamich криптовалютой. Имя и комментарий появятся в эфире.">
+<meta name="theme-color" content="#0d0e1a">
+<style>
+  /* Палитра та же, что у экранов эфира (start, break, end): зритель узнаёт стрим */
+  :root {
+    --night: #0d0e1a;
+    --deep: #05050a;
+    --violet: #5b3df0;
+    --pink: #ff3d7f;
+    --teal: #00e5c8;
+    --mist: #b9b5e6;
+    --white: #f3f1ff;
+    /* узкий DIN-подобный шрифт, который уже есть в системе: Windows, iPhone и Mac, Android */
+    --display: "Bahnschrift SemiCondensed", "Bahnschrift", "DIN Condensed", "DIN Alternate",
+      "sans-serif-condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+    --text: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { background: var(--deep); }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--white);
+    font: 17px/1.55 var(--text);
+    background: radial-gradient(circle at 25% 15%, #2b2f77 0%, var(--night) 55%, var(--deep) 100%) fixed;
+    overflow-x: hidden;
+  }
+
+  /* сцена: цветной круг и сетка-горизонт, как на заставках эфира */
+  .scene { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .aura {
+    position: absolute;
+    width: 900px; height: 900px;
+    right: -180px; top: 50%;
+    margin-top: -450px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, var(--violet), var(--pink), var(--teal), var(--violet));
+    filter: blur(70px);
+    opacity: .28;
+    animation: turn 40s linear infinite;
+  }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  .floor {
+    position: absolute; left: -20%; right: -20%; bottom: 0; height: 38%;
+    transform: perspective(300px) rotateX(62deg);
+    transform-origin: bottom;
+    -webkit-mask-image: linear-gradient(to top, #000 25%, transparent);
+    mask-image: linear-gradient(to top, #000 25%, transparent);
+    opacity: .45;
+    overflow: hidden;
+  }
+  .floor::before {
+    content: "";
+    position: absolute; left: 0; right: 0; top: -100%; height: 200%;
+    background-image:
+      linear-gradient(rgba(0, 229, 200, .3) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 229, 200, .3) 1px, transparent 1px);
+    background-size: 90px 60px;
+    animation: run 7s linear infinite;
+  }
+  @keyframes run { to { transform: translateY(60px); } }
+
+  main {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 56px 32px 72px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 362px;
+    grid-template-areas: "intro pay" "more pay";
+    column-gap: 56px;
+    align-content: center;
+  }
+  .intro { grid-area: intro; align-self: end; }
+  .more { grid-area: more; }
+  .pay-wrap { grid-area: pay; align-self: center; }
+
+  /* ник — главное на странице: светится так же, как «СКОРО НАЧНЁМ» */
+  .nick {
+    margin: 0 0 20px;
+    font: 700 clamp(72px, 13vw, 168px)/.82 var(--display);
+    font-stretch: condensed;
+    letter-spacing: .01em;
+    text-transform: uppercase;
+    position: relative;
+    color: var(--white);
+    text-shadow:
+      0 0 18px rgba(255, 61, 127, .55),
+      0 0 46px rgba(91, 61, 240, .6),
+      3px 3px 0 var(--violet),
+      -2px -2px 0 rgba(0, 229, 200, .7);
+  }
+  .lead {
+    margin: 0 0 32px;
+    max-width: 30em;
+    font-size: 20px;
+    line-height: 1.45;
+    color: var(--white);
+  }
+
+  .steps {
+    list-style: none;
+    margin: 0 0 32px;
+    padding: 0;
+    max-width: 34em;
+    counter-reset: step;
+  }
+  .steps li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    gap: 12px;
+    padding: 10px 0;
+    color: var(--mist);
+  }
+  .steps li::before {
+    content: counter(step);
+    font: 700 28px/1 var(--display);
+    color: var(--teal);
+    padding-top: 2px;
+  }
+  .steps b { color: var(--white); font-weight: 600; }
+
+  .channels { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .channels a {
+    display: inline-block;
+    padding: 10px 18px;
+    border: 1px solid rgba(185, 181, 230, .35);
+    border-radius: 999px;
+    color: var(--white);
+    text-decoration: none;
+    font: 600 18px/1.2 var(--display);
+    letter-spacing: .02em;
+    background: rgba(13, 14, 26, .55);
+  }
+  .channels a:hover { border-color: var(--teal); color: var(--teal); }
+
+  /* форма NOWPayments: её вид внутри поменять нельзя, поэтому рамка в цветах стрима */
+  .pay {
+    position: relative;
+    width: 362px;
+    padding: 8px;
+    border-radius: 22px;
+    background: conic-gradient(from 210deg, var(--violet), var(--pink), var(--teal), var(--violet));
+    box-shadow: 0 0 60px rgba(91, 61, 240, .45);
+  }
+  .pay iframe {
+    display: block;
+    width: 346px;
+    height: 623px;
+    border: 0;
+    border-radius: 15px;
+    background: #fff;
+  }
+  .fallback {
+    margin: 14px 4px 0;
+    font-size: 14px;
+    color: var(--mist);
+    text-align: center;
+  }
+  a { color: var(--teal); }
+  a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 6px; }
+
+  @media (max-width: 880px) {
+    main {
+      grid-template-columns: 1fr;
+      grid-template-areas: "intro" "pay" "more";
+      row-gap: 28px;
+      padding: 36px 18px 56px;
+      justify-items: center;
+    }
+    .intro, .more { width: 100%; max-width: 380px; }
+    .intro .lead { margin-bottom: 0; }
+    .nick { font-size: clamp(64px, 22vw, 120px); }
+    .lead { font-size: 18px; }
+    .aura { width: 600px; height: 600px; right: -260px; top: 22%; margin-top: 0; }
+  }
+  @media (max-width: 380px) {
+    .pay { width: 100%; padding: 6px; border-radius: 18px; }
+    .pay iframe { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aura, .floor::before { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true">
+  <div class="aura"></div>
+  <div class="floor"></div>
+</div>
+
+<main>
+  <section class="intro">
+    <h1 class="nick" id="nick">Baamich</h1>
+    <p class="lead">Донат криптой. Твоё имя и комментарий появятся на стриме.</p>
+  </section>
+
+  <section class="more">
+    <ol class="steps">
+      <li><span><b>Выбери монету и сумму</b> в форме. Минимум около 10&nbsp;$: меньше не пропускает сеть.</span></li>
+      <li><span><b>Впиши имя и комментарий</b> — их увидят в эфире.</span></li>
+      <li><span><b>Оплати с кошелька или биржи</b> по адресу или QR-коду из формы.</span></li>
+      <li><span><b>Алерт выйдет через 1–5 минут</b>, когда сеть подтвердит перевод.</span></li>
+    </ol>
+
+    <ul class="channels" id="channels"></ul>
+  </section>
+
+  <section class="pay-wrap">
+    <div class="pay">
+      <iframe id="widget" title="Форма доната NOWPayments" loading="lazy" scrolling="no"></iframe>
+    </div>
+    <p class="fallback">Форма не открылась? <a id="link" href="#">Задонатить на сайте NOWPayments</a></p>
+  </section>
+</main>
+
+<script>
+  // ===== НАСТРОЙКИ: правь только здесь =====
+  const PAGE = {
+    nick: 'Baamich',
+    // публичный ключ виджета: строка api_key=… из кода на вкладке Widget в NOWPayments.
+    // Это не ключ API из настроек, его и так видит каждый, кто открывает форму.
+    widgetKey: 'd24d3c88-2d38-49ad-a1a5-365ec48704c0',
+    // ссылка с вкладки Link: запасной путь, если форма не загрузится
+    donationLink: 'https://nowpayments.io/donation/baamich',
+    // каналы: проверь адреса, пустой адрес — кнопки не будет
+    channels: [
+      { name: 'Twitch', url: '' },
+      { name: 'VK Видео', url: '' },
+    ],
+  };
+  // ==========================================
+
+  document.getElementById('nick').textContent = PAGE.nick;
+  document.title = PAGE.nick + ' — донат криптой';
+  document.getElementById('widget').src =
+    'https://nowpayments.io/embeds/donation-widget?api_key=' + encodeURIComponent(PAGE.widgetKey);
+  document.getElementById('link').href = PAGE.donationLink;
+  const list = document.getElementById('channels');
+  for (const c of PAGE.channels) {
+    if (!c.url) continue;
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = c.url;
+    a.textContent = c.name;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    li.append(a);
+    list.append(li);
+  }
+</script>
+</body>
+</html>
