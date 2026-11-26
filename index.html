@@ -106,6 +106,7 @@
     color: var(--white);
   }
 
+  .rub { margin: -16px 0 32px; color: var(--mist); }
   .steps {
     list-style: none;
     margin: 0 0 32px;
@@ -178,7 +179,8 @@
       justify-items: center;
     }
     .intro, .more { width: 100%; max-width: 380px; }
-    .intro .lead { margin-bottom: 0; }
+    .intro .lead { margin-bottom: 12px; }
+    .intro .rub { margin: 0; }
     .nick { font-size: clamp(64px, 22vw, 120px); }
     .lead { font-size: 18px; }
     .aura { width: 600px; height: 600px; right: -260px; top: 22%; margin-top: 0; }
@@ -202,6 +204,7 @@
   <section class="intro">
     <h1 class="nick" id="nick">Baamich</h1>
     <p class="lead">Донат криптой. Твоё имя и комментарий появятся на стриме.</p>
+    <p class="rub" id="rub" hidden>Нет крипты? <a id="rubLink" href="#">Задонать рублями через DonatePay</a></p>
   </section>
 
   <section class="more">
@@ -232,6 +235,8 @@
     widgetKey: 'd24d3c88-2d38-49ad-a1a5-365ec48704c0',
     // ссылка с вкладки Link: запасной путь, если форма не загрузится
     donationLink: 'https://nowpayments.io/donation/baamich',
+    // донат рублями (DonatePay). Пустой адрес - строки нет
+    rubLink: 'https://donatepay.ru/don/baamich',
     // каналы: проверь адреса, пустой адрес — кнопки не будет
     channels: [
       { name: 'Twitch', url: 'https://www.twitch.tv/baamich' },
@@ -245,6 +250,10 @@
   document.getElementById('widget').src =
     'https://nowpayments.io/embeds/donation-widget?api_key=' + encodeURIComponent(PAGE.widgetKey);
   document.getElementById('link').href = PAGE.donationLink;
+  if (PAGE.rubLink) {
+    document.getElementById('rubLink').href = PAGE.rubLink;
+    document.getElementById('rub').hidden = false;
+  }
   const list = document.getElementById('channels');
   for (const c of PAGE.channels) {
     if (!c.url) continue;
